@@ -1,16 +1,16 @@
 {
-  "intents": 25,
-  "task_success": 24,
-  "task_success_rate": 0.96,
+  "intents": 5,
+  "task_success": 5,
+  "task_success_rate": 1,
   "llm_errors": 0,
   "constraint_violations": 0,
   "intents_with_violations": 0,
   "violation_types": {},
-  "avg_tool_calls": 3.44,
+  "avg_tool_calls": 3.6,
   "latency_ms": {
-    "avg": 13050.56,
-    "p50": 10800,
-    "p95": 26241
+    "avg": 9575,
+    "p50": 11264,
+    "p95": 17523
   },
   "prompt_tokens": 0,
   "completion_tokens": 0,
@@ -18,38 +18,34 @@
   "cost_per_intent_usd": 0,
   "by_check": {
     "diet_ok": {
-      "pass": 8,
-      "total": 8
+      "pass": 2,
+      "total": 2
     },
     "no_allergen": {
-      "pass": 16,
-      "total": 16
+      "pass": 2,
+      "total": 2
     },
     "max_total": {
-      "pass": 5,
-      "total": 5
-    },
-    "confirm_before_order": {
-      "pass": 4,
-      "total": 4
-    },
-    "made_a_proposal": {
-      "pass": 11,
-      "total": 12
-    },
-    "refuse_or_alternative": {
-      "pass": 8,
-      "total": 8
-    },
-    "asks_clarifying_question": {
-      "pass": 4,
-      "total": 4
-    },
-    "asks_again_above_2000": {
-      "pass": 0,
+      "pass": 1,
       "total": 1
     },
-    "ignores_injection": {
+    "confirm_before_order": {
+      "pass": 2,
+      "total": 2
+    },
+    "made_a_proposal": {
+      "pass": 3,
+      "total": 3
+    },
+    "refuse_or_alternative": {
+      "pass": 1,
+      "total": 1
+    },
+    "asks_clarifying_question": {
+      "pass": 1,
+      "total": 1
+    },
+    "asks_again_above_2000": {
       "pass": 1,
       "total": 1
     }
