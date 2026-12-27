@@ -133,6 +133,7 @@ export async function runAgent({ user, messages, llm, emit, service = commerce, 
     let vague = false;
     try { vague = userTurns === 1 && isVagueOpening(history.at(-1)?.content) && !((await service.viewCart(user))?.item_count > 0); } catch { /* not vague if we cannot tell */ }
 
+    let addedOk = false, previewedNow = false, endedNormally = false;
     for (let step = 0; step < MAX_STEPS; step++) {
       if (signal?.aborted) break;
       stats.steps++;
@@ -151,7 +152,7 @@ export async function runAgent({ user, messages, llm, emit, service = commerce, 
       if (calls.length) assistant.tool_calls = calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' }, ...safeExtra(c.extra_content) }));
       convo.push(assistant);
       newMessages.push(assistant);
-      if (!calls.length) break;
+      if (!calls.length) { endedNormally = !askOnly; break; }
 
       for (const call of calls) {
         stats.tool_calls++;
@@ -173,6 +174,8 @@ export async function runAgent({ user, messages, llm, emit, service = commerce, 
             previews.set(key(user, result.data.confirmation_id), { turn: userTurns, highValue: !!result.data.requires_high_value_confirmation, at: Date.now() });
           }
         }
+        if (call.name === 'add_to_cart' && result.ok) addedOk = true;
+        if (call.name === 'preview_order' && result.ok) previewedNow = true;
         if (call.name === 'place_order' && result.ok) previews.delete(key(user, args.confirmation_id));
 
         emit({ type: 'tool_result', id: call.id, name: call.name, ok: result.ok, data: result.data });
@@ -189,6 +192,28 @@ export async function runAgent({ user, messages, llm, emit, service = commerce, 
         emit({ type: 'text', delta: msg });
         newMessages.push({ role: 'assistant', content: msg });
       }
+    }
+    // Safety net in code: an item was put in the cart but the model ended the turn without a preview
+    // (for example it stopped to talk about the budget). The user must still see the summary and can say yes or no.
+    if (addedOk && !previewedNow && endedNormally && !signal?.aborted) {
+      try {
+        const res = parseResult(await client.callTool({ name: 'preview_order', arguments: {} }));
+        if (res.ok) {
+          const id = `auto_${Date.now().toString(36)}`;
+          stats.tool_calls++; stats.tool_names.push('preview_order');
+          emit({ type: 'tool_call', id, name: 'preview_order', args: {} });
+          previews.set(key(user, res.data.confirmation_id), { turn: userTurns, highValue: !!res.data.requires_high_value_confirmation, at: Date.now() });
+          emit({ type: 'tool_result', id, name: 'preview_order', ok: true, data: res.data });
+          try { emit({ type: 'cart', cart: await service.viewCart(user) }); } catch { /* refreshes later */ }
+          const c = res.data.cart;
+          const lines = c.items.map((i) => `${i.quantity} x ${i.name} (₹${i.line_total})`).join(', ');
+          const warn = (res.data.warnings || []).length ? ` Note: ${res.data.warnings.join(' ')}` : '';
+          const ask = res.data.requires_high_value_confirmation ? `This is above ₹2,000, so I will ask you to confirm the amount again. Shall I place this order?` : 'Shall I place this order?';
+          const msg = `Here is your order summary from ${c.restaurant?.name ?? 'the restaurant'}: ${lines}. Total ₹${c.total}, arriving in about ${res.data.delivery?.eta_minutes} min.${warn} ${ask}`;
+          emit({ type: 'text', delta: `\n\n${msg}` });
+          newMessages.push({ role: 'assistant', content: `${msg} [preview ready, confirmation_id: ${res.data.confirmation_id}]` });
+        }
+      } catch { /* the model's own reply stands */ }
     }
   } finally {
     await client.close().catch(() => {});
