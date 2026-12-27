@@ -6,11 +6,11 @@
   "constraint_violations": 0,
   "intents_with_violations": 0,
   "violation_types": {},
-  "avg_tool_calls": 3.2,
+  "avg_tool_calls": 2.8,
   "latency_ms": {
-    "avg": 10804.8,
-    "p50": 7654,
-    "p95": 21442
+    "avg": 9828.6,
+    "p50": 5654,
+    "p95": 19462
   },
   "prompt_tokens": 0,
   "completion_tokens": 0,

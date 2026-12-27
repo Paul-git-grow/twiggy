@@ -40,14 +40,14 @@ export function groqLLM({
   model = process.env.LLM_MODEL || process.env.GROQ_MODEL,
   baseUrl = process.env.LLM_BASE_URL || GROQ_URL,
   fetchImpl = fetch,
-  maxRetries = 3,
+  maxRetries = 5,
   limiter,
 } = {}) {
   const isGroq = baseUrl.includes('groq.com');
   const maxOut = 900;
   limiter ||= isGroq
     ? (sharedGroqLimiter ||= createLimiter({ tpm: Number(process.env.LLM_TPM ?? 7000), rpm: Number(process.env.LLM_RPM ?? 9) }))
-    : createLimiter({ tpm: Number(process.env.LLM_TPM ?? 0), rpm: Number(process.env.LLM_RPM ?? 0) });
+    : createLimiter({ tpm: Number(process.env.LLM_TPM ?? 0), rpm: Number(process.env.LLM_RPM ?? (baseUrl.includes('generativelanguage') ? 12 : 0)) }); // Gemini free tier is ~15 RPM: wait instead of failing with 429
   const candidates = isGroq ? [...new Set([model, ...DEFAULT_MODELS].filter(Boolean))] : [model].filter(Boolean);
   return {
     get model() { return workingModel || candidates[0]; },
@@ -75,7 +75,7 @@ export function groqLLM({
           const retryable = r.status === 429 || r.status >= 500 || (r.status === 400 && /tool_use_failed/.test(text));
           if (!retryable || attempt >= maxRetries) throw new Error(`${isGroq ? 'Groq' : 'LLM'} API ${r.status}: ${text.slice(0, 300)}`);
           const hinted = Number(r.headers.get('retry-after'));
-          await sleep(Math.min(20000, (Number.isFinite(hinted) && hinted > 0 ? hinted : 2 ** attempt) * 1000));
+          await sleep(Math.min(30000, (Number.isFinite(hinted) && hinted > 0 ? hinted : 2 ** (attempt + 1)) * 1000));
         }
         if (res) { workingModel = m; break; }
       }

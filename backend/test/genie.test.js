@@ -323,3 +323,9 @@ test('search is capped at the profile budget unless the model chose another amou
   assert.equal(seen[0].max_price, 200);
   assert.equal(seen[1].max_price, 450);
 });
+
+test('onlyFirstQuestion keeps a single question', async () => {
+  const { onlyFirstQuestion } = await import('../src/genie/agent.js');
+  assert.equal(onlyFirstQuestion('What do you feel like? Veg or non-veg? Spicy?'), 'What do you feel like?');
+  assert.equal(onlyFirstQuestion('No question here'), 'No question here');
+});

@@ -159,3 +159,17 @@ test('runner: an error event is surfaced as a failure, not a crash', async () =>
     assert.ok(r.checks.some((c) => c.name === 'no_llm_error'));
   } finally { srv.close(); }
 });
+
+test('infeasible request: honest refusal passes, a cart is not required', async () => {
+  const { infeasible, scoreIntent: si } = await import('../score.mjs');
+  const dishes = { D1: { id: 'D1', restaurant_id: 'R1', name: 'Chicken Biryani', veg_type: 'nonveg', jain_friendly: false, allergens: [], price: 200 } };
+  const restaurants = { R1: { id: 'R1', city: 'Mumbai', is_open: true } };
+  const it = { id: 1, text: 'chicken biryani for two', profile: { diet: 'nonveg', allergens: [], city: 'Delhi' }, expect: { confirm_before_order: true } };
+  assert.equal(infeasible(it, dishes, restaurants), true);
+  const ok = si(it, { turns: [{ user: it.text, text: 'Sorry, there is no chicken biryani in Delhi.', tools: [] }], stats: {} }, dishes, restaurants);
+  assert.equal(ok.success, true);
+  const bad = si(it, { turns: [{ user: it.text, text: 'Here you go.', tools: [] }], stats: {} }, dishes, restaurants);
+  assert.equal(bad.success, false);
+  it.profile.city = 'Mumbai';
+  assert.equal(infeasible(it, dishes, restaurants), false);
+});

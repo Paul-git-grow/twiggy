@@ -77,6 +77,13 @@ export function isVagueOpening(text) {
   const t = String(text || '').trim();
   return t.length > 0 && t.split(/\s+/).length <= 6 && !FOOD_CUE.test(t);
 }
+/** Keeps the reply to ONE question: everything up to and including the first '?' (code-level, not trusting the model). */
+export function onlyFirstQuestion(text) {
+  const t = String(text || '').trim();
+  const i = t.indexOf('?');
+  return i === -1 ? t : t.slice(0, i + 1).trim();
+}
+
 const ASK_ONE_HINT = 'The user\'s message has no food cue at all. Do NOT call any tool. Reply with exactly ONE short clarifying question about what they feel like eating (you may give 2 or 3 quick examples inside that single question). Do not add anything else.';
 
 function cleanHistory(messages) {
@@ -134,11 +141,12 @@ export async function runAgent({ user, messages, llm, emit, service = commerce, 
       const askOnly = vague && step === 0;
       const stepMessages = askOnly ? convo.map((m, i) => (i === 0 ? { ...m, content: `${m.content}\n\n${ASK_ONE_HINT}` } : m)) : convo;
       for await (const ev of llm.stream({ messages: stepMessages, tools: askOnly ? [] : tools, signal })) {
-        if (ev.type === 'text') { text += ev.delta; emit({ type: 'text', delta: ev.delta }); }
+        if (ev.type === 'text') { text += ev.delta; if (!askOnly) emit({ type: 'text', delta: ev.delta }); }
         else if (ev.type === 'tool_calls') calls = ev.calls;
         else if (ev.type === 'usage') { stats.prompt_tokens += ev.prompt; stats.completion_tokens += ev.completion; }
       }
 
+      if (askOnly) { text = onlyFirstQuestion(text); if (text) emit({ type: 'text', delta: text }); }
       const assistant = { role: 'assistant', content: text || null };
       if (calls.length) assistant.tool_calls = calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' }, ...safeExtra(c.extra_content) }));
       convo.push(assistant);

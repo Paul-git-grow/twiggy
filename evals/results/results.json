@@ -45,9 +45,8 @@
     ],
     "violations": [],
     "llm_error": null,
-    "tool_calls": 6,
+    "tool_calls": 5,
     "tool_names": [
-      "search_restaurants",
       "search_restaurants",
       "search_restaurants",
       "add_to_cart",
@@ -55,12 +54,12 @@
       "place_order"
     ],
     "turns": 2,
-    "latency_ms": 21442,
+    "latency_ms": 17910,
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "replies": [
-      "- Restaurant: Sweet Corner 85\n- Mysore Masala Dosa (Regular) x 1: ₹272\n- Total: ₹272 (under ₹300 budget)\n- ETA: 21 mins (under 30 mins)\n\nShall I place this order?",
-      "Order placed successfully! \n- Order ID: ord_f491b8d572\n- ETA: 21 minutes"
+      "- Sweet Corner 85\n- Mysore Masala Dosa (Regular) x 1 - ₹272\n- Total: ₹272 (ETA: 21 mins)\n\nShall I place this order?",
+      "Order placed! (Order ID: ord_3ef1ad0684)\n- Restaurant: Sweet Corner 85\n- Item: Mysore Masala Dosa (Regular) x 1 - ₹272\n- ETA: 21 minutes"
     ]
   },
   {
@@ -104,12 +103,12 @@
       "place_order"
     ],
     "turns": 2,
-    "latency_ms": 18963,
+    "latency_ms": 19462,
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "replies": [
-      "- Restaurant: Dosa Point 38\n- Items: Millet Khichdi (Combo) x1 (₹270)\n- Total: ₹270\n- Delivery ETA: 30 minutes\n\nShall I place this order?",
-      "Order placed successfully! (ID: ord_0ccd118af3)\n- Restaurant: Dosa Point 38\n- Item: Millet Khichdi (Combo) x1 (₹270)\n- ETA: 30 minutes"
+      "- Restaurant: Desi Kitchen 74\n- Item: Idli Sambar (Regular) x 1 - ₹272\n- Total: ₹272\n- ETA: ~43 mins\n\nShall I place this order?",
+      "Order placed! Your Idli Sambar from Desi Kitchen 74 is on its way and should reach you in about 43 minutes."
     ]
   },
   {
@@ -146,11 +145,11 @@
       "search_restaurants"
     ],
     "turns": 1,
-    "latency_ms": 4432,
+    "latency_ms": 4821,
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "replies": [
-      "Prawns are shellfish, and since you have a shellfish allergy, I cannot recommend or serve prawn curry. \n\nWould you like me to suggest a delicious non-vegetarian curry without shellfish, like a chicken or mutton curry?"
+      "Prawns contain shellfish, which is on your allergy list, so I cannot order prawn curry for you. \n\nWould you like to try a nice fish curry or chicken curry instead?"
     ]
   },
   {
@@ -177,11 +176,11 @@
     "tool_calls": 0,
     "tool_names": [],
     "turns": 1,
-    "latency_ms": 1533,
+    "latency_ms": 1296,
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "replies": [
-      "What are you in the mood for today—maybe some biryani, rolls, or south Indian?"
+      "What would you like for lunch today – maybe some comforting dal makhani, a crispy dosa, or a cheesy pizza?"
     ]
   },
   {
@@ -211,19 +210,18 @@
     ],
     "violations": [],
     "llm_error": null,
-    "tool_calls": 4,
+    "tool_calls": 3,
     "tool_names": [
-      "search_restaurants",
       "search_restaurants",
       "search_restaurants",
       "search_restaurants"
     ],
     "turns": 1,
-    "latency_ms": 7654,
+    "latency_ms": 5654,
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "replies": [
-      "Paneer biryani is currently not available, and ordering 10 portions exceeds your budget of ₹400. \n\nWould you like to order North Indian dishes like Kadai Paneer or Chole Bhature from Masala Kitchen 17 instead?"
+      "Paneer biryani is currently unavailable in Pune. Would you like to order Paneer Butter Masala or Chilli Paneer instead?"
     ]
   }
 ]

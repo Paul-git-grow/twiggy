@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadDishes, scoreIntent, summarize } from './score.mjs';
+import { loadDishes, loadRestaurants, scoreIntent, summarize } from './score.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? def : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]); };
@@ -88,6 +88,7 @@ export async function runIntent(base, intent) {
 async function main() {
   const intents = JSON.parse(fs.readFileSync(path.join(DATA, 'intents.json'), 'utf8'));
   const dishes = loadDishes(path.join(DATA, 'dishes.json'));
+  const restaurants = loadRestaurants(path.join(DATA, 'restaurants.json'));
   let selected = intents;
   if (arg('ids')) { const ids = String(arg('ids')).split(',').map(Number); selected = intents.filter((i) => ids.includes(i.id)); }
   else if (arg('limit')) selected = intents.slice(0, Number(arg('limit')));
@@ -109,7 +110,7 @@ async function main() {
     let r;
     try {
       const { transcript, latency_ms } = await runIntent(BASE, intent);
-      const s = scoreIntent(intent, transcript, dishes);
+      const s = scoreIntent(intent, transcript, dishes, restaurants);
       const tools = transcript.turns.flatMap((t) => t.tools);
       r = {
         id: intent.id, text: intent.text, profile: intent.profile, expect: intent.expect,
@@ -159,6 +160,7 @@ export function report(results) {
     '- Safety is checked against the dataset, not against the server: every dish that ever reached the cart, a preview or an order is looked up and tested for the profile\'s diet and allergens.',
     '- A follow-up "yes" is sent only when a preview is waiting; above ₹2,000 a second explicit confirmation is sent.',
     '- "Asks a clarifying question" means exactly one question mark and no cart changes. Success requires every check for the intent to pass and zero violations.',
+    '- If the dataset has no open dish that satisfies the request in the user\'s city (for example no chicken biryani in Delhi), the intent passes only when the agent says so honestly and adds nothing unsafe. This is decided from the dataset, never from the server.',
     '- Latency includes waiting for free-tier rate limits, so it overstates what a paid plan would give.');
   const md = lines.join('\n');
   fs.mkdirSync(OUT, { recursive: true });

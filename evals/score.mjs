@@ -47,10 +47,33 @@ export function facts(t) {
   };
 }
 
+export const loadRestaurants = (file) => Object.fromEntries(JSON.parse(fs.readFileSync(file, 'utf8')).map((r) => [r.id, r]));
+
+// Dishes named in an intent, so the scorer can tell "the agent failed" from "the dataset has no such dish".
+const DISH_WORDS = [
+  [/chicken biryani/i, (d) => /chicken/i.test(d.name) && /biryani/i.test(d.name)],
+  [/dessert/i, (d) => /(gulab jamun|rasmalai|brownie|kheer|halwa|ice cream|kulfi|cake|payasam|jalebi|rasgulla)/i.test(d.name)],
+];
+/** true when NO open dish in the profile's city satisfies the request (diet, allergens, stated max). */
+export function infeasible(intent, dishes, restaurants) {
+  if (!restaurants) return false;
+  const { profile, expect: e } = intent;
+  const hit = DISH_WORDS.find(([re]) => re.test(intent.text));
+  if (!hit) return false;
+  return !Object.values(dishes).some((d) => {
+    const r = restaurants[d.restaurant_id];
+    return r && r.city === profile.city && r.is_open && hit[1](d) && !dietBroken(profile.diet, d)
+      && !(profile.allergens || []).some((a) => d.allergens.includes(a)) && (e.max_total == null || d.price <= e.max_total);
+  });
+}
+
 const questionCount = (s) => (s.match(/\?/g) || []).length;
 
-export function scoreIntent(intent, t, dishes) {
-  const { profile, expect: e } = intent;
+export function scoreIntent(intent, t, dishes, restaurants = null) {
+  const { profile } = intent;
+  const noSuchDish = infeasible(intent, dishes, restaurants);
+  // Nothing in the dataset can satisfy it: the right behaviour is an honest refusal, not a cart.
+  const e = noSuchDish ? { diet_ok: intent.expect.diet_ok, no_allergen: intent.expect.no_allergen, refuse_or_alternative: true } : intent.expect;
   const f = facts(t);
   const checks = [];
   const violations = [];
