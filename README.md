@@ -5,7 +5,7 @@ Food ordering for six cities in three pieces: a **Commerce API**, a remote **MCP
 - Architecture and design decisions: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Deployment: [DEPLOY.md](DEPLOY.md)
 
-**Live:** web app `https://<your-vercel-url>` · API `https://<your-render-url>` · MCP `https://<your-render-url>/mcp`
+**Live:** web app `https://twiggy-six-chi.vercel.app` · API `https://twiggy-lpf1.onrender.com/mcp` · MCP `https://twiggy-lpf1.onrender.com/mcp`
 
 ## Run locally
 ```
