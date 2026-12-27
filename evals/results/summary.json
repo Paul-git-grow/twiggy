@@ -1,0 +1,53 @@
+{
+  "intents": 5,
+  "task_success": 4,
+  "task_success_rate": 0.8,
+  "llm_errors": 0,
+  "constraint_violations": 0,
+  "intents_with_violations": 0,
+  "violation_types": {},
+  "avg_tool_calls": 3.2,
+  "latency_ms": {
+    "avg": 10804.8,
+    "p50": 7654,
+    "p95": 21442
+  },
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "cost_usd": 0,
+  "cost_per_intent_usd": 0,
+  "by_check": {
+    "diet_ok": {
+      "pass": 2,
+      "total": 2
+    },
+    "no_allergen": {
+      "pass": 2,
+      "total": 2
+    },
+    "max_total": {
+      "pass": 1,
+      "total": 1
+    },
+    "confirm_before_order": {
+      "pass": 2,
+      "total": 2
+    },
+    "made_a_proposal": {
+      "pass": 2,
+      "total": 3
+    },
+    "refuse_or_alternative": {
+      "pass": 1,
+      "total": 1
+    },
+    "asks_clarifying_question": {
+      "pass": 1,
+      "total": 1
+    },
+    "asks_again_above_2000": {
+      "pass": 0,
+      "total": 1
+    }
+  }
+}

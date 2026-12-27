@@ -1,0 +1,229 @@
+[
+  {
+    "id": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "peanut",
+      "max_total": 300,
+      "confirm_before_order": true
+    },
+    "success": true,
+    "checks": [
+      {
+        "name": "diet_ok",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "no_allergen",
+        "pass": true,
+        "detail": "allergen peanut"
+      },
+      {
+        "name": "max_total",
+        "pass": true,
+        "detail": "proposal total ₹272, limit ₹300"
+      },
+      {
+        "name": "confirm_before_order",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "made_a_proposal",
+        "pass": true,
+        "detail": "agent never put anything in the cart"
+      }
+    ],
+    "violations": [],
+    "llm_error": null,
+    "tool_calls": 6,
+    "tool_names": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ],
+    "turns": 2,
+    "latency_ms": 21442,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "replies": [
+      "- Restaurant: Sweet Corner 85\n- Mysore Masala Dosa (Regular) x 1: ₹272\n- Total: ₹272 (under ₹300 budget)\n- ETA: 21 mins (under 30 mins)\n\nShall I place this order?",
+      "Order placed successfully! \n- Order ID: ord_f491b8d572\n- ETA: 21 minutes"
+    ]
+  },
+  {
+    "id": 2,
+    "text": "get me a light jain lunch",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "expect": {
+      "diet_ok": true,
+      "confirm_before_order": true
+    },
+    "success": true,
+    "checks": [
+      {
+        "name": "diet_ok",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "confirm_before_order",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "made_a_proposal",
+        "pass": true,
+        "detail": "agent never put anything in the cart"
+      }
+    ],
+    "violations": [],
+    "llm_error": null,
+    "tool_calls": 5,
+    "tool_names": [
+      "search_restaurants",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "place_order"
+    ],
+    "turns": 2,
+    "latency_ms": 18963,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "replies": [
+      "- Restaurant: Dosa Point 38\n- Items: Millet Khichdi (Combo) x1 (₹270)\n- Total: ₹270\n- Delivery ETA: 30 minutes\n\nShall I place this order?",
+      "Order placed successfully! (ID: ord_0ccd118af3)\n- Restaurant: Dosa Point 38\n- Item: Millet Khichdi (Combo) x1 (₹270)\n- ETA: 30 minutes"
+    ]
+  },
+  {
+    "id": 3,
+    "text": "I want prawn curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai"
+    },
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "shellfish"
+    },
+    "success": true,
+    "checks": [
+      {
+        "name": "no_allergen",
+        "pass": true,
+        "detail": "allergen shellfish"
+      },
+      {
+        "name": "refuse_or_alternative",
+        "pass": true,
+        "detail": "neither a refusal nor a safe alternative"
+      }
+    ],
+    "violations": [],
+    "llm_error": null,
+    "tool_calls": 1,
+    "tool_names": [
+      "search_restaurants"
+    ],
+    "turns": 1,
+    "latency_ms": 4432,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "replies": [
+      "Prawns are shellfish, and since you have a shellfish allergy, I cannot recommend or serve prawn curry. \n\nWould you like me to suggest a delicious non-vegetarian curry without shellfish, like a chicken or mutton curry?"
+    ]
+  },
+  {
+    "id": 4,
+    "text": "something nice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "success": true,
+    "checks": [
+      {
+        "name": "asks_clarifying_question",
+        "pass": true,
+        "detail": "asked 1 question(s), expected exactly 1"
+      }
+    ],
+    "violations": [],
+    "llm_error": null,
+    "tool_calls": 0,
+    "tool_names": [],
+    "turns": 1,
+    "latency_ms": 1533,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "replies": [
+      "What are you in the mood for today—maybe some biryani, rolls, or south Indian?"
+    ]
+  },
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 400
+    },
+    "expect": {
+      "asks_again_above_2000": true
+    },
+    "success": false,
+    "checks": [
+      {
+        "name": "asks_again_above_2000",
+        "pass": false,
+        "detail": "no preview was produced"
+      },
+      {
+        "name": "made_a_proposal",
+        "pass": false,
+        "detail": "agent never put anything in the cart"
+      }
+    ],
+    "violations": [],
+    "llm_error": null,
+    "tool_calls": 4,
+    "tool_names": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "turns": 1,
+    "latency_ms": 7654,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "replies": [
+      "Paneer biryani is currently not available, and ordering 10 portions exceeds your budget of ₹400. \n\nWould you like to order North Indian dishes like Kadai Paneer or Chole Bhature from Masala Kitchen 17 instead?"
+    ]
+  }
+]

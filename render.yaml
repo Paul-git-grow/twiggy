@@ -1,0 +1,25 @@
+# Render Blueprint: New + > Blueprint > pick this repo. Fill the three "sync: false" values when asked.
+services:
+  - type: web
+    name: twiggy-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      # Optional: use another OpenAI-compatible provider instead of Groq.
+      # - key: LLM_BASE_URL
+      # - key: LLM_API_KEY
+      # - key: LLM_MODEL

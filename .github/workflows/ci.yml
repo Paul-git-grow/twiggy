@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Backend unit tests (DB tests skip without MONGODB_URI)
+        working-directory: backend
+        env: { NODE_ENV: test }
+        run: npm ci && npm test
+      - name: Eval scorer and runner tests
+        working-directory: evals
+        run: node --test test/*.test.js
+      - name: Frontend build
+        working-directory: genie
+        run: npm ci && npm run build
